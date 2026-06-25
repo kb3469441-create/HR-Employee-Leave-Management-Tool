@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Leave Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+
+.card h2{
+    font-size:30px;
+    margin-top:10px;
+}
+
+.total{border-left:5px solid #007bff;}
+.pending{border-left:5px solid orange;}
+.approved{border-left:5px solid green;}
+.rejected{border-left:5px solid red;}
+
+.form-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+}
+
+input,select{
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    border:none;
+    padding:10px;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+}
+
+.add-btn{
+    background:#007bff;
+}
+
+table{
+    width:100%;
+    background:white;
+    border-collapse:collapse;
+    box-shadow:0 3px 8px rgba(0,0,0,.1);
+}
+
+th{
+    background:#007bff;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:10px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+.status-pending{
+    color:orange;
+    font-weight:bold;
+}
+
+.status-approved{
+    color:green;
+    font-weight:bold;
+}
+
+.status-rejected{
+    color:red;
+    font-weight:bold;
+}
+
+.approve-btn{
+    background:green;
+}
+
+.reject-btn{
+    background:red;
+}
+
+.delete-btn{
+    background:#555;
+}
+
+.action button{
+    margin:2px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>HR Employee Leave Management System</h1>
+
+<div class="dashboard">
+    <div class="card total">
+        <h3>Total Requests</h3>
+        <h2 id="totalCount">0</h2>
+    </div>
+
+    <div class="card pending">
+        <h3>Pending</h3>
+        <h2 id="pendingCount">0</h2>
+    </div>
+
+    <div class="card approved">
+        <h3>Approved</h3>
+        <h2 id="approvedCount">0</h2>
+    </div>
+
+    <div class="card rejected">
+        <h3>Rejected</h3>
+        <h2 id="rejectedCount">0</h2>
+    </div>
+</div>
+
+<div class="form-box">
+    <div class="form-grid">
+
+        <input type="text" id="name" placeholder="Employee Name">
+
+        <select id="department">
+            <option value="">Department</option>
+            <option>HR</option>
+            <option>IT</option>
+            <option>Finance</option>
+            <option>Marketing</option>
+        </select>
+
+        <select id="leaveType">
+            <option value="">Leave Type</option>
+            <option>Casual Leave</option>
+            <option>Sick Leave</option>
+            <option>Annual Leave</option>
+        </select>
+
+        <input type="date" id="startDate">
+        <input type="date" id="endDate">
+
+        <button class="add-btn" onclick="addLeave()">
+            Apply Leave
+        </button>
+
+    </div>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Employee</th>
+<th>Department</th>
+<th>Leave Type</th>
+<th>Start Date</th>
+<th>End Date</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="leaveTable"></tbody>
+</table>
+
+</div>
+
+<script>
+let leaves = [];
+
+function addLeave(){
+
+    const name = document.getElementById("name").value;
+    const department = document.getElementById("department").value;
+    const leaveType = document.getElementById("leaveType").value;
+    const startDate = document.getElementById("startDate").value;
+    const endDate = document.getElementById("endDate").value;
+
+    if(!name || !department || !leaveType || !startDate || !endDate){
+        alert("Please fill all fields");
+        return;
+    }
+
+    leaves.push({
+        id: Date.now(),
+        name,
+        department,
+        leaveType,
+        startDate,
+        endDate,
+        status:"Pending"
+    });
+
+    clearForm();
+    renderTable();
+    updateDashboard();
+}
+
+function clearForm(){
+    document.getElementById("name").value="";
+    document.getElementById("department").value="";
+    document.getElementById("leaveType").value="";
+    document.getElementById("startDate").value="";
+    document.getElementById("endDate").value="";
+}
+
+function renderTable(){
+
+    const table=document.getElementById("leaveTable");
+    table.innerHTML="";
+
+    leaves.forEach(leave=>{
+
+        let statusClass="status-pending";
+
+        if(leave.status==="Approved")
+            statusClass="status-approved";
+
+        if(leave.status==="Rejected")
+            statusClass="status-rejected";
+
+        table.innerHTML+=`
+        <tr>
+            <td>${leave.name}</td>
+            <td>${leave.department}</td>
+            <td>${leave.leaveType}</td>
+            <td>${leave.startDate}</td>
+            <td>${leave.endDate}</td>
+            <td class="${statusClass}">
+                ${leave.status}
+            </td>
+
+            <td class="action">
+                <button class="approve-btn"
+                onclick="changeStatus(${leave.id},'Approved')">
+                Approve
+                </button>
+
+                <button class="reject-btn"
+                onclick="changeStatus(${leave.id},'Rejected')">
+                Reject
+                </button>
+
+                <button class="delete-btn"
+                onclick="deleteLeave(${leave.id})">
+                Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+}
+
+function changeStatus(id,status){
+
+    leaves = leaves.map(item =>
+        item.id===id ? {...item,status} : item
+    );
+
+    renderTable();
+    updateDashboard();
+}
+
+function deleteLeave(id){
+
+    leaves = leaves.filter(item =>
+        item.id!==id
+    );
+
+    renderTable();
+    updateDashboard();
+}
+
+function updateDashboard(){
+
+    document.getElementById("totalCount").innerText =
+        leaves.length;
+
+    document.getElementById("pendingCount").innerText =
+        leaves.filter(x=>x.status==="Pending").length;
+
+    document.getElementById("approvedCount").innerText =
+        leaves.filter(x=>x.status==="Approved").length;
+
+    document.getElementById("rejectedCount").innerText =
+        leaves.filter(x=>x.status==="Rejected").length;
+}
+</script>
+
+</body>
+</html>
+
+</body>
+</html>
